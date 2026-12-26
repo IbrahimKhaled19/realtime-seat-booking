@@ -23,7 +23,7 @@ WHERE id = $id
 - [x] HTTP API (Node.js + Express + TypeScript)
 - [x] PostgreSQL with atomic conditional updates
 - [x] Realtime seat map over WebSockets (Socket.io)
-- [ ] React seat picker, two-window live demo
+- [x] React seat picker, two-window live demo
 - [ ] Load test: concurrent holds on one seat, exactly one winner
 
 ## Run the tests
@@ -31,4 +31,5 @@ WHERE id = $id
 ```bash
 npm test
 npm start   # API on http://localhost:3000
+cd client && npm install && npm run dev   # seat map UI, open it in two windows
 ```
