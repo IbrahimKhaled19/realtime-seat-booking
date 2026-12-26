@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import { PGlite } from "@electric-sql/pglite";
-import { createApp } from "./app.ts";
+import { createRealtimeServer } from "./realtime.ts";
 import { SCHEMA, seedSeats, type Queryable } from "./db.ts";
 
 const seatIds = ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5"];
@@ -14,6 +14,6 @@ const db: Queryable = process.env.DATABASE_URL
 await db.query(SCHEMA);
 await seedSeats(db, seatIds);
 
-createApp(db).listen(port, () => {
+createRealtimeServer(db).server.listen(port, () => {
   console.log(`seat booking API on http://localhost:${port}`);
 });

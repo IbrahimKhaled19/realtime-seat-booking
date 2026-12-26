@@ -4,10 +4,11 @@ import {
   tryHoldInDb,
   type Queryable,
 } from "./db.ts";
+import type { Seat } from "./seats.ts";
 
 const HOLD_MS = 2 * 60 * 1000; // 2 minutes to finish paying
 
-export function createApp(db: Queryable) {
+export function createApp(db: Queryable, onSeatUpdated?: (seat: Seat) => void) {
   const app = express();
   app.use(express.json());
 
@@ -24,7 +25,10 @@ export function createApp(db: Queryable) {
     // await is safe HERE: the check-and-write gap no longer exists,
     // because both happen inside one atomic UPDATE in Postgres.
     const seat = await tryHoldInDb(db, req.params.id, userId, HOLD_MS);
-    if (seat) return res.json(seat);
+    if (seat) {
+      onSeatUpdated?.(seat); // tell every open seat map, live
+      return res.json(seat);
+    }
 
     // Zero rows back: either the seat does not exist (404)
     // or someone else already holds it (409).
