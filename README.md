@@ -21,7 +21,7 @@ WHERE id = $id
 
 - [x] Core hold logic with race tests (`src/seats.ts`)
 - [x] HTTP API (Node.js + Express + TypeScript)
-- [ ] PostgreSQL with atomic conditional updates
+- [x] PostgreSQL with atomic conditional updates
 - [ ] Realtime seat map over WebSockets (Socket.io)
 - [ ] React seat picker, two-window live demo
 - [ ] Load test: concurrent holds on one seat, exactly one winner
