@@ -1,0 +1,1 @@
+{"name":"realtime-seat-booking","private":true,"scripts":{"test":"node --test src/seats.test.ts"},"type":"module","version":"0.1.0"}

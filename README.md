@@ -1,0 +1,33 @@
+# Realtime Seat Booking
+
+Two people click the same cinema seat at the same moment. Exactly one of them gets it — never both, never a double booking.
+
+## The core idea
+
+Check-and-book is one atomic step, not two. The seat is held only if it is still available (or its previous hold expired), so the first request wins and the second is rejected immediately. A temporary hold with an expiry covers the payment window: abandon the page and the seat frees itself.
+
+This mirrors the database update the server will run:
+
+```sql
+UPDATE seats
+SET status = 'held', held_by = $user, hold_expires_at = $until
+WHERE id = $id
+  AND (status = 'available'
+       OR (status = 'held' AND hold_expires_at < now()));
+-- rowcount 1 = you won the seat, rowcount 0 = someone beat you
+```
+
+## Status
+
+- [x] Core hold logic with race tests (`src/seats.ts`)
+- [ ] HTTP API (Node.js + Express + TypeScript)
+- [ ] PostgreSQL with atomic conditional updates
+- [ ] Realtime seat map over WebSockets (Socket.io)
+- [ ] React seat picker, two-window live demo
+- [ ] Load test: concurrent holds on one seat, exactly one winner
+
+## Run the tests
+
+```bash
+node --test src/seats.test.ts
+```
