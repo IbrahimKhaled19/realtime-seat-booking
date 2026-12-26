@@ -41,6 +41,17 @@ export default function App() {
     };
   }, []);
 
+  async function confirm(seat: Seat) {
+    const res = await fetch(`/seats/${seat.id}/confirm`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+    setMessage(
+      res.ok ? `Booked! Seat ${seat.id} is yours.` : "Hold expired — pick again.",
+    );
+  }
+
   async function hold(seat: Seat) {
     const res = await fetch(`/seats/${seat.id}/hold`, {
       method: "POST",
@@ -80,7 +91,14 @@ export default function App() {
                 border: "none",
                 fontWeight: 700,
                 cursor: taken ? "not-allowed" : "pointer",
-                background: mine ? "#22c55e" : taken ? "#d1d5db" : "#3b82f6",
+                background:
+                  seat.status === "booked" && mine
+                    ? "#15803d"
+                    : mine
+                      ? "#22c55e"
+                      : taken
+                        ? "#d1d5db"
+                        : "#3b82f6",
                 color: taken ? "#6b7280" : "white",
               }}
             >
@@ -90,6 +108,13 @@ export default function App() {
         })}
       </div>
       <p>{message}</p>
+      {seats
+        .filter((s) => s.status === "held" && s.heldBy === userId)
+        .map((s) => (
+          <button key={s.id} onClick={() => confirm(s)}>
+            Confirm booking for {s.id}
+          </button>
+        ))}
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  confirmInDb,
   listSeats,
   tryHoldInDb,
   type Queryable,
@@ -38,6 +39,21 @@ export function createApp(db: Queryable, onSeatUpdated?: (seat: Seat) => void) {
     return rows.length
       ? res.status(409).json({ error: "seat already taken" })
       : res.status(404).json({ error: "seat not found" });
+  });
+
+  app.post("/seats/:id/confirm", async (req, res) => {
+    const userId = req.body?.userId;
+    if (typeof userId !== "string" || !userId) {
+      return res.status(400).json({ error: "userId is required" });
+    }
+    const seat = await confirmInDb(db, req.params.id, userId);
+    if (!seat) {
+      return res
+        .status(409)
+        .json({ error: "hold expired or not yours" });
+    }
+    onSeatUpdated?.(seat);
+    return res.json(seat);
   });
 
   return app;

@@ -30,3 +30,20 @@ test("expired hold in Postgres frees the seat", async () => {
   const taken = await tryHoldInDb(db as any, "A2", "omar", 120_000);
   assert.equal(taken?.heldBy, "omar");
 });
+
+test("only the holder can confirm, and only before expiry", async () => {
+  const { confirmInDb } = await import("./db.ts");
+  assert.equal(await confirmInDb(db as any, "A1", "omar"), null);
+  const booked = await confirmInDb(db as any, "A1", "ibrahim");
+  assert.equal(booked?.status, "booked");
+});
+
+test("releaseExpired frees holds that ran out", async () => {
+  const { releaseExpired } = await import("./db.ts");
+  await db.query(
+    "UPDATE seats SET status='held', held_by='x', hold_expires_at=now()-interval '1 second' WHERE id='A2'",
+  );
+  const freed = await releaseExpired(db as any);
+  assert.equal(freed.length, 1);
+  assert.equal(freed[0].status, "available");
+});

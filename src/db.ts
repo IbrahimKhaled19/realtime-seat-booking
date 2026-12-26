@@ -65,3 +65,33 @@ function toSeat(row: any): Seat {
       : null,
   };
 }
+
+// Confirm = payment done. Only the holder, only before the hold expires,
+// in one atomic UPDATE again: no gap between checking and booking.
+export async function confirmInDb(
+  db: Queryable,
+  seatId: string,
+  userId: string,
+): Promise<Seat | null> {
+  const { rows } = await db.query(
+    `UPDATE seats
+     SET status = 'booked', hold_expires_at = NULL
+     WHERE id = $1 AND status = 'held' AND held_by = $2
+       AND hold_expires_at > now()
+     RETURNING id, status, held_by, hold_expires_at`,
+    [seatId, userId],
+  );
+  return rows.length ? toSeat(rows[0]) : null;
+}
+
+// Holds that ran out go back to available; returns them so the server
+// can broadcast the change to every open seat map.
+export async function releaseExpired(db: Queryable): Promise<Seat[]> {
+  const { rows } = await db.query(
+    `UPDATE seats
+     SET status = 'available', held_by = NULL, hold_expires_at = NULL
+     WHERE status = 'held' AND hold_expires_at < now()
+     RETURNING id, status, held_by, hold_expires_at`,
+  );
+  return rows.map(toSeat);
+}
