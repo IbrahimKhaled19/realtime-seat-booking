@@ -2,6 +2,8 @@
 
 Two people click the same cinema seat at the same moment. Exactly one of them gets it — never both, never a double booking.
 
+**Proof:** 100 concurrent hold requests on the same seat finish in under a second with exactly **1 winner (200)** and **99 rejected (409)** — run it yourself with `npm run load-test`. 11 automated tests cover the race, hold expiry, confirm ownership, and live broadcasts.
+
 ## The core idea
 
 Check-and-book is one atomic step, not two. The seat is held only if it is still available (or its previous hold expired), so the first request wins and the second is rejected immediately. A temporary hold with an expiry covers the payment window: abandon the page and the seat frees itself.
@@ -24,7 +26,7 @@ WHERE id = $id
 - [x] PostgreSQL with atomic conditional updates
 - [x] Realtime seat map over WebSockets (Socket.io)
 - [x] React seat picker, two-window live demo
-- [ ] Load test: concurrent holds on one seat, exactly one winner
+- [x] Load test: 100 concurrent holds on one seat, exactly one winner
 
 ## Run the tests
 

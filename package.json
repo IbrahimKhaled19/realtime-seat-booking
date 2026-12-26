@@ -4,7 +4,8 @@
   "scripts": {
     "start": "node src/server.ts",
     "test": "node --test src/seats.test.ts src/app.test.ts src/db.test.ts src/realtime.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "load-test": "node scripts/load-test.ts"
   },
   "type": "module",
   "version": "0.1.0",
