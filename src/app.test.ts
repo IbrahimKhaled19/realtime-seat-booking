@@ -1,10 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
+import { PGlite } from "@electric-sql/pglite";
 import { createApp } from "./app.ts";
+import { SCHEMA, seedSeats, type Queryable } from "./db.ts";
 
 async function withServer(fn: (base: string) => Promise<void>) {
-  const server = createApp(["A1", "A2"]).listen(0);
+  const db = new PGlite() as unknown as Queryable;
+  await db.query(SCHEMA);
+  await seedSeats(db, ["A1", "A2"]);
+  const server = createApp(db).listen(0);
   const { port } = server.address() as AddressInfo;
   try {
     await fn(`http://127.0.0.1:${port}`);

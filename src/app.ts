@@ -1,33 +1,39 @@
 import express from "express";
-import { makeSeat, tryHold, type Seat } from "./seats.ts";
+import {
+  listSeats,
+  tryHoldInDb,
+  type Queryable,
+} from "./db.ts";
 
 const HOLD_MS = 2 * 60 * 1000; // 2 minutes to finish paying
 
-export function createApp(seatIds: string[]) {
-  const seats = new Map<string, Seat>(
-    seatIds.map((id) => [id, makeSeat(id)]),
-  );
-
+export function createApp(db: Queryable) {
   const app = express();
   app.use(express.json());
 
-  app.get("/seats", (_req, res) => {
-    res.json([...seats.values()]);
+  app.get("/seats", async (_req, res) => {
+    res.json(await listSeats(db));
   });
 
-  app.post("/seats/:id/hold", (req, res) => {
-    const seat = seats.get(req.params.id);
-    if (!seat) return res.status(404).json({ error: "seat not found" });
-
+  app.post("/seats/:id/hold", async (req, res) => {
     const userId = req.body?.userId;
     if (typeof userId !== "string" || !userId) {
       return res.status(400).json({ error: "userId is required" });
     }
 
-    const won = tryHold(seat, userId, Date.now(), HOLD_MS);
-    if (!won) return res.status(409).json({ error: "seat already taken" });
+    // await is safe HERE: the check-and-write gap no longer exists,
+    // because both happen inside one atomic UPDATE in Postgres.
+    const seat = await tryHoldInDb(db, req.params.id, userId, HOLD_MS);
+    if (seat) return res.json(seat);
 
-    return res.json(seat);
+    // Zero rows back: either the seat does not exist (404)
+    // or someone else already holds it (409).
+    const { rows } = await db.query("SELECT id FROM seats WHERE id = $1", [
+      req.params.id,
+    ]);
+    return rows.length
+      ? res.status(409).json({ error: "seat already taken" })
+      : res.status(404).json({ error: "seat not found" });
   });
 
   return app;
