@@ -20,7 +20,7 @@ WHERE id = $id
 ## Status
 
 - [x] Core hold logic with race tests (`src/seats.ts`)
-- [ ] HTTP API (Node.js + Express + TypeScript)
+- [x] HTTP API (Node.js + Express + TypeScript)
 - [ ] PostgreSQL with atomic conditional updates
 - [ ] Realtime seat map over WebSockets (Socket.io)
 - [ ] React seat picker, two-window live demo
@@ -29,5 +29,6 @@ WHERE id = $id
 ## Run the tests
 
 ```bash
-node --test src/seats.test.ts
+npm test
+npm start   # API on http://localhost:3000
 ```

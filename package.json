@@ -1,1 +1,19 @@
-{"name":"realtime-seat-booking","private":true,"scripts":{"test":"node --test src/seats.test.ts"},"type":"module","version":"0.1.0"}
+{
+  "name": "realtime-seat-booking",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test src/seats.test.ts src/app.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
